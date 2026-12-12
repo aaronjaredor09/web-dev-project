@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Snake Arcade | Single-Page Web App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .top-link {
+      align-self: flex-start;
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .top-link:hover { text-decoration: underline; }
+    h1 { margin: 6px 0 4px; color: #34d399; letter-spacing: 1px; }
+    .subtitle { margin: 0 0 18px; color: #94a3b8; font-size: 0.95rem; text-align: center; }
+    .hud {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 18px;
+      text-align: center;
+      min-width: 110px;
+    }
+    .stat-label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
+    .stat-value { font-size: 1.4rem; font-weight: 700; color: #f8fafc; }
+    .controls-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    select, button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #10b981;
+      border-color: #10b981;
+      color: #022c22;
+      font-weight: 700;
+    }
+    button:hover { opacity: 0.9; }
+    canvas {
+      background: #0f172a;
+      border: 3px solid #334155;
+      border-radius: 10px;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.15);
+      max-width: 100%;
+    }
+    #status {
+      margin-top: 12px;
+      min-height: 24px;
+      color: #fbbf24;
+      font-weight: 600;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .dpad button {
+      height: 44px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0;
+    }
+    .legend {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <a class="top-link" href="scratch.html">← Back to Scratch Page</a>
+  <h1>Neon Snake Arcade</h1>
+  <p class="subtitle">Use Arrow Keys or WASD to move • Space to pause • Catch golden apples for +30 bonus points</p>
+
+  <div class="hud">
+    <div class="stat-box">
+      <div class="stat-label">Score</div>
+      <div class="stat-value" id="score">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">High Score</div>
+      <div class="stat-value" id="highScore">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Mode</div>
+      <div class="stat-value" id="modeBadge" style="font-size:1rem; padding-top:4px;">Solid Walls</div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <select id="difficulty" aria-label="Select difficulty">
+      <option value="140">Chill Speed</option>
+      <option value="100" selected>Classic Speed</option>
+      <option value="65">Turbo Speed</option>
+    </select>
+    <button id="wallToggle" type="button">Toggle Portal Walls</button>
+    <button id="pauseBtn" type="button">Pause</button>
+    <button id="restartBtn" class="primary" type="button">Start / Restart</button>
+  </div>
+
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+  <div id="status">Press "Start / Restart" or any arrow key to play!</div>
+
+  <div class="dpad" aria-label="Directional controls">
+    <div></div>
+    <button type="button" onclick="queueDirection(0, -1)">▲</button>
+    <div></div>
+    <button type="button" onclick="queueDirection(-1, 0)">◀</button>
+    <button type="button" onclick="queueDirection(0, 1)">▼</button>
+    <button type="button" onclick="queueDirection(1, 0)">▶</button>
+  </div>
+
+  <div class="legend">
+    Red Apple = +10 pts &nbsp;|&nbsp; Gold Apple = +30 pts (rare spawn)
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const gridSize = 20;
+    const tileCount = canvas.width / gridSize;
+
+    const scoreEl = document.getElementById("score");
+    const highScoreEl = document.getElementById("highScore");
+    const statusEl = document.getElementById("status");
+    const difficultyEl = document.getElementById("difficulty");
+    const wallToggleEl = document.getElementById("wallToggle");
+    const modeBadgeEl = document.getElementById("modeBadge");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let snake = [];
+    let direction = { x: 1, y: 0 };
+    let nextDirection = { x: 1, y: 0 };
+    let food = { x: 15, y: 10, golden: false };
+    let score = 0;
+    let highScore = Number(localStorage.getItem("neonSnakeHighScore")) || 0;
+    let portalWalls = false;
+    let isRunning = false;
+    let isPaused = false;
+    let gameLoopId = null;
+
+    highScoreEl.textContent = highScore;
+
+    function initGame() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      direction = { x: 1, y: 0 };
+      nextDirection = { x: 1, y: 0 };
+      score = 0;
+      isPaused = false;
+      isRunning = true;
+      scoreEl.textContent = score;
+      pauseBtn.textContent = "Pause";
+      statusEl.textContent = "";
+      spawnFood();
+      restartInterval();
+      draw();
+    }
+
+    function restartInterval() {
+      if (gameLoopId) clearInterval(gameLoopId);
+      const speed = Number(difficultyEl.value);
+      gameLoopId = setInterval(tick, speed);
+    }
+
+    function spawnFood() {
+      let valid = false;
+      let fx = 0, fy = 0;
+      while (!valid) {
+        fx = Math.floor(Math.random() * tileCount);
+        fy = Math.floor(Math.random() * tileCount);
+        valid = !snake.some(seg => seg.x === fx && seg.y === fy);
+      }
+      food = { x: fx, y: fy, golden: Math.random() < 0.2 };
+    }
+
+    function queueDirection(dx, dy) {
+      if (!isRunning) {
+        initGame();
+      }
+      if (dx === -direction.x && dy === -direction.y) return;
+      nextDirection = { x: dx, y: dy };
+    }
+
+    function tick() {
+      if (!isRunning || isPaused) return;
+
+      direction = { ...nextDirection };
+      let headX = snake[0].x + direction.x;
+      let headY = snake[0].y + direction.y;
+
+      if (portalWalls) {
+        headX = (headX + tileCount) % tileCount;
+        headY = (headY + tileCount) % tileCount;
+      } else if (headX < 0 || headX >= tileCount || headY < 0 || headY >= tileCount) {
+        return gameOver();
+      }
+
+      const newHead = { x: headX, y: headY };
+      if (snake.some(seg => seg.x === newHead.x && seg.y === newHead.y)) {
+        return gameOver();
+      }
+
+      snake.unshift(newHead);
+
+      if (newHead.x === food.x && newHead.y === food.y) {
+        score += food.golden ? 30 : 10;
+        scoreEl.textContent = score;
+        if (score > highScore) {
+          highScore = score;
+          highScoreEl.textContent = highScore;
+          localStorage.setItem("neonSnakeHighScore", String(highScore));
+        }
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    function gameOver() {
+      isRunning = false;
+      clearInterval(gameLoopId);
+      statusEl.textContent = "Game Over! Final Score: " + score + " — Click Start / Restart to try again.";
+      draw();
+    }
+
+    function draw() {
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle grid lines
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= tileCount; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * gridSize, 0);
+        ctx.lineTo(i * gridSize, canvas.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * gridSize);
+        ctx.lineTo(canvas.width, i * gridSize);
+        ctx.stroke();
+      }
+
+      // Food
+      ctx.fillStyle = food.golden ? "#fbbf24" : "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(
+        food.x * gridSize + gridSize / 2,
+        food.y * gridSize + gridSize / 2,
+        gridSize / 2 - 2,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+      // Snake
+      snake.forEach((seg, index) => {
+        ctx.fillStyle = index === 0 ? "#34d399" : "#10b981";
+        ctx.fillRect(seg.x * gridSize + 1, seg.y * gridSize + 1, gridSize - 2, gridSize - 2);
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const key = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+        e.preventDefault();
+      }
+      if (key === "arrowup" || key === "w") queueDirection(0, -1);
+      else if (key === "arrowdown" || key === "s") queueDirection(0, 1);
+      else if (key === "arrowleft" || key === "a") queueDirection(-1, 0);
+      else if (key === "arrowright" || key === "d") queueDirection(1, 0);
+      else if (key === " " && isRunning) togglePause();
+    });
+
+    function togglePause() {
+      if (!isRunning) return;
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+      statusEl.textContent = isPaused ? "Paused" : "";
+    }
+
+    wallToggleEl.addEventListener("click", () => {
+      portalWalls = !portalWalls;
+      modeBadgeEl.textContent = portalWalls ? "Portal Walls" : "Solid Walls";
+    });
+
+    difficultyEl.addEventListener("change", () => {
+      if (isRunning) restartInterval();
+    });
+
+    pauseBtn.addEventListener("click", togglePause);
+    restartBtn.addEventListener("click", initGame);
+
+    draw();
+  </script>
+</body>
+</html>

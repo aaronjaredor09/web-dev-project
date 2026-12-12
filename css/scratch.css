@@ -1,0 +1,118 @@
+/* Global custom background and base typography */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #eef2f6;
+  color: #1f2937;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #102a43;
+}
+
+/* Div 1: Top navigation bar */
+.top-nav {
+  background-color: #102a43;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.top-nav a {
+  color: #f0f4f8;
+  text-decoration: none;
+  font-weight: 600;
+  margin-right: 18px;
+}
+
+.top-nav a:hover {
+  color: #62b0e8;
+  text-decoration: underline;
+}
+
+/* Div 2: Hero banner container */
+.hero-box {
+  max-width: 960px;
+  margin: 30px auto 20px auto;
+  padding: 36px;
+  background-color: #ffffff;
+  border-left: 6px solid #2b6cb0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(16, 42, 67, 0.08);
+}
+
+.hero-subtitle {
+  color: #486581;
+  font-size: 1.1rem;
+}
+
+/* Div 3: Reusable content cards */
+.content-card {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 28px 36px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(16, 42, 67, 0.06);
+}
+
+/* Div 4: Two-column media & image container */
+.media-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.feature-image {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  border-radius: 8px;
+  border: 3px solid #d9e2ec;
+  display: block;
+}
+
+.video-container {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 16 / 9;
+}
+
+.video-container iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 8px;
+}
+
+/* Div 5: Footer bar */
+.footer-bar {
+  text-align: center;
+  padding: 24px;
+  margin-top: 40px;
+  background-color: #102a43;
+  color: #d9e2ec;
+}
+
+.footer-bar a {
+  color: #9fb3c8;
+}
+.tableau-card {
+  max-width: 1272px; /* Fits the full 1200px dashboard + 36px padding on each side */
+  width: 95%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+.tableauPlaceholder,
+.tableauPlaceholder object,
+.tableauPlaceholder iframe {
+  max-width: 100% !important;
+}

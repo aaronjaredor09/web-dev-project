@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Passion Page | From Scratch</title>
+  <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body>
+
+  <div id="top" class="top-nav">
+    <div>
+      <a href="index.html">← Back to Professional Site</a>
+      <a href="app.html">Play My Web App</a>
+    </div>
+    <div>
+      <a href="#lists-section">Highlights</a>
+      <a href="#video-section">Video</a>
+      <a href="#tableau-section">Interactive Tableau</a>
+    </div>
+  </div>
+
+  <!-- Div 2: Hero Section -->
+  <div class="hero-box">
+    <h1>My favorite hobby: Soccer</h1>
+    <p class="hero-subtitle">
+      Soccer is if not my favorite hobbies one of the most favorites, since I was a kid, I remeber I used to watch the games from Club Chivas which is the favorite team of my granpa, so I felt in love with that sport, now is one my favorite things to watch. 
+    </p>
+    <p><a href="#tableau-section">Jump directly to the interactive Tableau dashboard ↓</a></p>
+  </div>
+
+  <!-- Div 3: Nested Lists (Unordered list inside an Ordered list) + Custom Image -->
+  <div id="lists-section" class="content-card">
+    <h2>Top 3 Reasons I Love Soccer</h2>
+    <ol>
+      <li>
+        <strong>First Major Pillar</strong>
+        <ul>
+          <li>It was something I did with my Grandpa</li>
+          <li>I can spenf hours watchign soccer and never get tired</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Second Major Pillar</strong>
+        <ul>
+          <li>I like to analyses statistics from my favorite leagues and teams</li>
+          <li>All my friends like soccer so I can talk about it with them</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Third Major Pillar</strong>
+        <ul>
+          <li>At some point I would like to work on something related with soccer</li>
+          <li>My favorite teams are Club Deportivo Guadalajara, Manchester United, and Real Madrid.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <div class="media-wrapper">
+      <img src="images/hobby.jpeg" alt="Descriptive alt text for your custom image" class="feature-image">
+    </div>
+  </div>
+
+  <!-- Div 4: Embedded YouTube Video -->
+  <div id="video-section" class="content-card">
+    <h2>Club Guadalajara Game Highlights</h2>
+    <p>I just want to share one of the games Guadalajara won in this recent tournament.</p>
+    <div class="video-container">
+      <iframe
+        src="https://www.youtube.com/embed/xaGBrQJctbE?si=lZUQW_7ERYQWhX-r"
+        title="Featured YouTube video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+
+  <!-- Div 5: Live Interactive Tableau Visualization -->
+    <div id="tableau-section" class="content-card tableau-card">
+  <h2>Interactive Data Exploration</h2>
+  <p>The Champions League is one of the best soccer tournament of the world so this is a representation of the last champions of the competition in the last 29 years.</p>
+
+  <div class='tableauPlaceholder' id='viz1797033189744' style='position: relative; width: 100%;'>
+    <noscript>
+      <a href='https://www.tableau.com/'>
+        <img alt='25 Years of Champions League' src='https://public.tableau.com/static/images/25/25YearsofUEFAChampionsLeague/25YearsofChampionsLeague/1_rss.png' style='border: none' />
+      </a>
+    </noscript>
+    <object class='tableauViz' style='display:none;'>
+      <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+      <param name='embed_code_version' value='3' />
+      <param name='site_root' value='' />
+      <param name='name' value='25YearsofUEFAChampionsLeague/25YearsofChampionsLeague' />
+      <param name='tabs' value='no' />
+      <param name='toolbar' value='yes' />
+      <param name='static_image' value='https://public.tableau.com/static/images/25/25YearsofUEFAChampionsLeague/25YearsofChampionsLeague/1.png' />
+      <param name='animate_transition' value='yes' />
+      <param name='display_static_image' value='yes' />
+      <param name='display_spinner' value='yes' />
+      <param name='display_overlay' value='yes' />
+      <param name='display_count' value='yes' />
+    </object>
+  </div>
+
+  <script type='text/javascript'>
+    var divElement = document.getElementById('viz1797033189744');
+    var vizElement = divElement.getElementsByTagName('object')[0];
+    vizElement.style.width = '100%';
+    vizElement.style.height = '1150px';
+    var scriptElement = document.createElement('script');
+    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+    vizElement.parentNode.insertBefore(scriptElement, vizElement);
+  </script>
+  </div>
+
+  <!-- Div 6: Footer with Back-to-Top Anchor -->
+  <div class="footer-bar">
+    <p>Built from scratch with custom HTML &amp; CSS | <a href="#top">Back to Top ↑</a></p>
+  </div>
+
+</body>
+</html>
